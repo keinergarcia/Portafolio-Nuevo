@@ -2,7 +2,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useReducedMotion } from 'motion/react'
 import { useInViewport } from '@/hooks/useInViewport'
 import { useSpaceTier } from '@/components/three/background/useSpaceTier'
 import { CAM_Z, FOV, TIER_CONFIG, type FlowPointer, type FlowTier } from './automation/config'
@@ -50,7 +49,6 @@ function useAutomationPointer(containerRef: React.RefObject<HTMLDivElement | nul
 export function AutomationCanvas({ className }: { className?: string }) {
   const [ref, inView] = useInViewport<HTMLDivElement>(0.04)
   const [ready, setReady] = useState(false)
-  const restrictedMotion = Boolean(useReducedMotion())
   const tier = useSpaceTier() as FlowTier
   const containerRef = useRef<HTMLDivElement>(null)
   const pointer = useAutomationPointer(containerRef)
@@ -69,7 +67,7 @@ export function AutomationCanvas({ className }: { className?: string }) {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [])
 
-  const frameloop: 'always' | 'never' = restrictedMotion || hidden || !inView ? 'never' : 'always'
+  const frameloop: 'always' | 'never' = hidden || !inView ? 'never' : 'always'
 
   return (
     <div ref={ref} className={className} aria-hidden="true">
@@ -86,7 +84,7 @@ export function AutomationCanvas({ className }: { className?: string }) {
             }}
           >
             <Suspense fallback={null}>
-              <FlowScene pointer={pointer} tier={tier} reduce={restrictedMotion} />
+              <FlowScene pointer={pointer} tier={tier} reduce={false} />
             </Suspense>
           </Canvas>
         ) : null}

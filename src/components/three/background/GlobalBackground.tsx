@@ -2,7 +2,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
-import { useReducedMotion } from 'motion/react'
 import * as THREE from 'three'
 import { SPACE_CONFIG, useSpaceTier } from './useSpaceTier'
 import type { SpaceStateValue } from './space-context'
@@ -85,7 +84,9 @@ function SceneContents() {
 
 export function GlobalBackground() {
   const tier = useSpaceTier()
-  const reduce = Boolean(useReducedMotion())
+  /* El fondo estrellado es parte de la identidad visual del sitio: se mantiene
+     en movimiento aunque el sistema pida movimiento reducido. */
+  const reduce = false
   const { background3D } = useEffects()
   const [hidden, setHidden] = useState(false)
   const webgl = useMemo(() => supportsWebGL(), [])

@@ -1,6 +1,5 @@
 /* oxlint-disable react/purity -- estela del puntero: semillas aleatorias y mutación de arrays locales en el loop de frames (sistema externo a React) */
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'motion/react'
 import { useEffects } from '@/contexts/Effects'
 
 const SPACING = 4.5
@@ -31,7 +30,6 @@ interface TrailParticle {
 
 export function StarTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const reduce = Boolean(useReducedMotion())
   const { background3D, trailThickness, trailLife } = useEffects()
 
   const settingsRef = useRef({ trailThickness, trailLife })
@@ -41,9 +39,10 @@ export function StarTrail() {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || reduce || !background3D) return
-    // La estela sigue al puntero: en pantallas táctiles no aporta y gasta batería.
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (!canvas || !background3D) return
+    // Solo se omite en pantallas táctiles sin puntero: con mouse o trackpad la
+    // estela siempre funciona (también en portátiles con pantalla táctil).
+    if (window.matchMedia('(pointer: coarse) and (hover: none)').matches) return
     const maybe = canvas.getContext('2d')
     if (!maybe) return
     const c2d = maybe
@@ -175,7 +174,7 @@ export function StarTrail() {
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [reduce, background3D])
+  }, [background3D])
 
   return (
     <canvas

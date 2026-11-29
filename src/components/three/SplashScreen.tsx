@@ -1,7 +1,7 @@
 /* oxlint-disable react/purity, react/immutability, react/set-state-in-effect -- intro de splash: el logo real se ensambla con partículas muestreadas de su píxeles; los buffers/meshes 3D se mutan deliberadamente en el loop de frames (sistema físico externo al render) */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import * as THREE from 'three'
 import { SPACE_CONFIG, useSpaceTier } from '@/components/three/background/useSpaceTier'
 import { useIntro } from '@/contexts/Intro'
@@ -1077,7 +1077,9 @@ function IntroCamera({ reduce }: { reduce: boolean }) {
 /* --- Configuración por dispositivo y movimiento reducido ------------------ */
 function useIntroConfig() {
   const tier = useSpaceTier()
-  const reduce = Boolean(useReducedMotion())
+  /* La intro es la firma visual del sitio y siempre se reproduce completa,
+     incluso si el sistema pide movimiento reducido. */
+  const reduce = false
   const baseSwarm = tier === 'desktop' ? 4000 : tier === 'tablet' ? 2200 : 1150
   const baseAmbient = tier === 'desktop' ? 700 : tier === 'tablet' ? 380 : 190
   const swarmCount = reduce ? Math.round(baseSwarm * 0.38) : baseSwarm
@@ -1108,8 +1110,11 @@ function SplashScene({
 
   /* La cámara termina su dolly en z≈6.6. Calculamos el área visible en ese
      punto y encogemos el logo si no cabe (móvil en vertical), de modo que el
-     wordmark nunca se corte. En escritorio el factor es 1 y no cambia nada. */
+     wordmark nunca se corte. Desde 1024 px el factor es exactamente 1: la
+     intro de escritorio queda igual que siempre. */
   const fit = useMemo(() => {
+    if (size.width <= 0 || size.height <= 0) return 1
+    if (size.width >= 1024) return 1
     const img = logoTexture.image as HTMLImageElement
     const aspect = size.width / Math.max(1, size.height)
     const finalCamZ = 6.6
@@ -1119,7 +1124,7 @@ function SplashScene({
     const logoWidth = LOGO_WORLD_H * ((img.width || 1) / (img.height || 1))
     const fitWidth = (visibleWidth * 0.82) / logoWidth
     const fitHeight = (visibleHeight * 0.8) / LOGO_WORLD_H
-    return Math.min(1, fitWidth, fitHeight)
+    return Math.max(0.35, Math.min(1, fitWidth, fitHeight))
   }, [logoTexture, size.width, size.height])
 
   const samples = useMemo(() => {

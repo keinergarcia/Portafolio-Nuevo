@@ -122,6 +122,13 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* La flotación de los logos de tecnologías es parte de la identidad del
+       sitio y se mantiene aunque el sistema pida movimiento reducido. */
+    .tech-float {
+      animation-duration: var(--tech-duration, 5.2s) !important;
+      animation-iteration-count: infinite !important;
+    }
   }
 }
 
@@ -410,12 +417,6 @@
 
     .tech-shadow {
       width: 4.1rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tech-float {
-      animation: none;
     }
   }
 
