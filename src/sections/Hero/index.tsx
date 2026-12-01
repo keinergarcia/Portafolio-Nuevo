@@ -135,8 +135,6 @@ export function Hero() {
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute inset-[10%] rounded-full bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.16),rgba(99,102,241,0.10)_45%,transparent_72%)] blur-2xl" />
-            <div className="absolute inset-[3%] rounded-full border border-white/[0.05]" />
-            <div className="absolute inset-[16%] rounded-full border border-dashed border-white/[0.05]" />
           </div>
 
           <ScrollParallax className="relative w-full" speed={0.12}>
