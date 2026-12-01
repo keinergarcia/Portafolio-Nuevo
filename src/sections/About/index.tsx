@@ -58,12 +58,6 @@ export function About() {
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 -right-20 h-56 w-56 rounded-full bg-primary/[0.07] blur-3xl"
             />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3 bottom-16 font-display text-[8rem] leading-none font-bold text-white/[0.02] select-none"
-            >
-              EC
-            </span>
             <div className="relative flex items-center gap-5">
               {profile.photo_url ? (
                 <img
